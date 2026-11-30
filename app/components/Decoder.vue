@@ -73,7 +73,8 @@ function decodeHexString() {
   }
 
   try {
-    result.value = props.decodeHexUplink({ bytes })
+    // Since parsers 4.12.0 `fPort` and `recvTime` are required; the hex decoder has no real uplink metadata.
+    result.value = props.decodeHexUplink({ bytes, fPort: 1, recvTime: new Date() })
   }
   catch {
     result.value = { errors: [t('decoder.unexpectedError')] }

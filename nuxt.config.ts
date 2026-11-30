@@ -16,12 +16,16 @@ function resolveAppVersion(): string {
 }
 
 function resolveParserVersion(): string {
-  const pkg = JSON.parse(
-    readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf8'),
-  ) as { dependencies?: Record<string, string>, devDependencies?: Record<string, string> }
-  return pkg.dependencies?.['@w2a-iiot/parsers']
-    ?? pkg.devDependencies?.['@w2a-iiot/parsers']
-    ?? 'unknown'
+  // Read the installed version: the dependency spec may be a tarball URL instead of a version.
+  try {
+    const pkg = JSON.parse(
+      readFileSync(fileURLToPath(new URL('./node_modules/@w2a-iiot/parsers/package.json', import.meta.url)), 'utf8'),
+    ) as { version?: string }
+    return pkg.version ?? 'unknown'
+  }
+  catch {
+    return 'unknown'
+  }
 }
 
 // https://nuxt.com/docs/api/configuration/nuxt-config

@@ -131,4 +131,4 @@ For more advanced features or to integrate the parser into your own application,
 
 - [Parsers repository](https://github.com/WIKA-Group/javascript_parsers)
 - [Server and web examples](https://github.com/WIKA-Group/javascript_parsers/tree/main/examples)
-- [`@w2a-iiot/parsers` on npm](https://www.npmjs.com/package/@w2a-iiot/parsers), the official package the examples are based on
+- [Parser releases](https://github.com/WIKA-Group/javascript_parsers/releases), prebuilt parser bundles for every device (the package is no longer published to npm)

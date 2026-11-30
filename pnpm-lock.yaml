@@ -36,11 +36,11 @@ importers:
         specifier: ^13.3.0
         version: 13.3.0(vue-router@4.5.1(vue@3.5.16(typescript@5.8.3)))(vue@3.5.16(typescript@5.8.3))
       '@w2a-iiot/parsers':
-        specifier: 4.10.0
-        version: 4.10.0(valibot@1.1.0(typescript@5.8.3))
+        specifier: https://github.com/WIKA-Group/javascript_parsers/releases/download/4.12.3/w2a-iiot-parsers-4.12.3.tgz
+        version: https://github.com/WIKA-Group/javascript_parsers/releases/download/4.12.3/w2a-iiot-parsers-4.12.3.tgz(valibot@1.1.0(typescript@5.8.3))
       '@w2a-iiot/raw-javascript-parsers':
-        specifier: 4.10.0
-        version: 4.10.0
+        specifier: https://github.com/WIKA-Group/javascript_parsers/releases/download/4.12.3/w2a-iiot-raw-javascript-parsers-4.12.3.tgz
+        version: https://github.com/WIKA-Group/javascript_parsers/releases/download/4.12.3/w2a-iiot-raw-javascript-parsers-4.12.3.tgz
       jiti:
         specifier: ^2.4.2
         version: 2.4.2
@@ -1982,13 +1982,15 @@ packages:
     peerDependencies:
       vue: ^3.5.0
 
-  '@w2a-iiot/parsers@4.10.0':
-    resolution: {integrity: sha512-HLqPBAT6zRuTs4JpODq5rCBxtJwJ3JppMtGgiqpcG4fg6yVCDBgyLRJJH1bcL4VIuFzHQX10+5rt4qdQqa4vhQ==}
+  '@w2a-iiot/parsers@https://github.com/WIKA-Group/javascript_parsers/releases/download/4.12.3/w2a-iiot-parsers-4.12.3.tgz':
+    resolution: {integrity: sha512-tE2nc2Y2fVIkr4UM3kaBouBLdq2IVUA3Qv5lhsfdcZNFwUIUfeKVCLr0IZmS+8i3KT1RdO2ktloO7JapnHYKYA==, tarball: https://github.com/WIKA-Group/javascript_parsers/releases/download/4.12.3/w2a-iiot-parsers-4.12.3.tgz}
+    version: 4.12.3
     peerDependencies:
       valibot: '>=1.1.0 <2.0.0'
 
-  '@w2a-iiot/raw-javascript-parsers@4.10.0':
-    resolution: {integrity: sha512-LtNGaZzZrYDSJPZXdhv5DaKxSvXorxekVQPhJBdUQmzMhTcbB2ugA0S4R55uhDO4OwOlFnLvMyf4/ErDzIyzEw==}
+  '@w2a-iiot/raw-javascript-parsers@https://github.com/WIKA-Group/javascript_parsers/releases/download/4.12.3/w2a-iiot-raw-javascript-parsers-4.12.3.tgz':
+    resolution: {integrity: sha512-kknSXHmVCItaBqiGATuy4z6tTV7pdier3m3V8JLWA+RzpoHbyUAD6UNPZsv69P6Nw+P7Z2R1oNhQH6/65sZWWA==, tarball: https://github.com/WIKA-Group/javascript_parsers/releases/download/4.12.3/w2a-iiot-raw-javascript-parsers-4.12.3.tgz}
+    version: 4.12.3
 
   '@webcontainer/env@1.1.1':
     resolution: {integrity: sha512-6aN99yL695Hi9SuIk1oC88l9o0gmxL1nGWWQ/kNy81HigJ0FoaoTXpytCj6ItzgyCEwA9kF1wixsTuv5cjsgng==}
@@ -8160,11 +8162,11 @@ snapshots:
     dependencies:
       vue: 3.5.16(typescript@5.8.3)
 
-  '@w2a-iiot/parsers@4.10.0(valibot@1.1.0(typescript@5.8.3))':
+  '@w2a-iiot/parsers@https://github.com/WIKA-Group/javascript_parsers/releases/download/4.12.3/w2a-iiot-parsers-4.12.3.tgz(valibot@1.1.0(typescript@5.8.3))':
     dependencies:
       valibot: 1.1.0(typescript@5.8.3)
 
-  '@w2a-iiot/raw-javascript-parsers@4.10.0': {}
+  '@w2a-iiot/raw-javascript-parsers@https://github.com/WIKA-Group/javascript_parsers/releases/download/4.12.3/w2a-iiot-raw-javascript-parsers-4.12.3.tgz': {}
 
   '@webcontainer/env@1.1.1': {}
 

@@ -160,16 +160,16 @@ export const EXAMPLE_UPLINKS: Readonly<Record<string, readonly ExampleUplink[]>>
       hex: '05000001',
     },
     {
+      description: 'TULIP2: configuration status message: Device confirms configuration transaction 3 was accepted and applied (0x06 0x03 0x20)',
+      hex: '060320',
+    },
+    {
       description: 'TULIP2: data message: Keep-Alive Alarm Message',
       hex: '08003F',
     },
     {
       description: 'TULIP2: data message: Measurement Input Failure Alarm Message',
       hex: '0A00000004',
-    },
-    {
-      description: 'TULIP2: data message: Device Identification Message',
-      hex: '0700104002000100314132423343344435453600000000412000000E58',
     },
     {
       description: 'TULIP3: data message: normal data message with compact encoding',
@@ -293,7 +293,7 @@ export const EXAMPLE_UPLINKS: Readonly<Record<string, readonly ExampleUplink[]>>
     },
     {
       description: 'TULIP2: Radio unit identification message: metrology information message',
-      hex: '07410B0002000100323230313038303234370002C39C4000439C4000C234000042DC0000B920',
+      hex: '0741120002000100323230313038303234370002C39C4000439C4000C234000042DC0000B920',
     },
     {
       description: 'TULIP2: keep-alive message: keep alive',
@@ -552,16 +552,16 @@ export const EXAMPLE_UPLINKS: Readonly<Record<string, readonly ExampleUplink[]>>
       hex: '050040EC',
     },
     {
+      description: 'TULIP2: configuration status message: configuration successful',
+      hex: '060100',
+    },
+    {
       description: 'TULIP2: device identification message: metrology information message',
       hex: '07000A020001000500010050484F454E49585F464200020000000000002041000020C2000070420720',
     },
     {
       description: 'TULIP2: keep-alive message: keep alive',
       hex: '08003F',
-    },
-    {
-      description: 'TULIP2: technical message: alert message general instrument error disappearance',
-      hex: '04008019B488226E',
     },
   ],
   'tgu': [
@@ -718,16 +718,16 @@ export const EXAMPLE_UPLINKS: Readonly<Record<string, readonly ExampleUplink[]>>
       hex: '05000001',
     },
     {
+      description: 'TULIP2: configuration status message: Device confirms configuration transaction 3 was accepted and applied (0x06 0x03 0x20)',
+      hex: '060320',
+    },
+    {
       description: 'TULIP2: data message: Keep-Alive Alarm Message',
       hex: '08003F',
     },
     {
       description: 'TULIP2: data message: Measurement Input Failure Alarm Message',
       hex: '0900000004',
-    },
-    {
-      description: 'TULIP2: data message: Device Identification Message',
-      hex: '0700104202000100314132423343344435453600000000412000000101',
     },
     {
       description: 'TULIP3: data message: normal data message with compact encoding',

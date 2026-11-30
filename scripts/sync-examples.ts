@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-const REF = '4.10.0'
+const REF = '4.12.3'
 
 const REPO = 'WIKA-Group/javascript_parsers'
 
