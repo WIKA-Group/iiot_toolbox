@@ -1,3 +1,5 @@
+import type { Protocol } from '~/utils/devices'
+
 // Types 0x00-0x0F belong to TULIP2 (legacy), 0x10 and above to TULIP3.
 const TULIP2_TYPES: Record<number, string> = {
   0x01: 'Data message',
@@ -28,6 +30,10 @@ const TULIP3_TYPES: Record<number, { name: string, sub: Record<number, string> }
 
 export function messageTypeName(type: number): string | undefined {
   return type < 0x10 ? TULIP2_TYPES[type] : TULIP3_TYPES[type]?.name
+}
+
+export function protocolForMessageType(type: number): Protocol {
+  return type < 0x10 ? 'TULIP2' : 'TULIP3'
 }
 
 export function messageSubTypeName(type: number, subType: number): string | undefined {

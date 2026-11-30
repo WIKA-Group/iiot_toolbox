@@ -34,6 +34,12 @@ const statusClass = computed(() => ({
 }[status.value]))
 
 const rawJson = computed(() => (props.data ? JSON.stringify(props.data, null, 2) : ''))
+
+// The parser does not report which codec decoded the payload; the message type decides it.
+const protocol = computed(() => {
+  const type = (props.data as Record<string, unknown> | undefined)?.messageType
+  return status.value === 'decoded' && typeof type === 'number' ? protocolForMessageType(type) : undefined
+})
 const copied = ref(false)
 const { copy } = useClipboard()
 const toast = useToast()
@@ -215,6 +221,10 @@ function onTabKeydown(event: KeyboardEvent): void {
         class="rounded-xs px-2 py-0.5 text-xs font-medium"
         :class="statusClass"
       >{{ statusLabel }}</span>
+      <span
+        v-if="protocol"
+        class="rounded-xs bg-elevated px-2 py-0.5 text-xs font-medium text-highlighted"
+      >{{ $t('result.protocol') }}: {{ protocol }}</span>
       <span
         v-if="status === 'decoded' && warnings?.length"
         class="rounded-xs bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning"

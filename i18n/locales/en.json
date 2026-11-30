@@ -23,6 +23,7 @@
         "statusDecoded": "Decoded",
         "statusError": "Error",
         "statusEmpty": "Awaiting payload",
+        "protocol": "Protocol",
         "announceDecoded": "Payload decoded.",
         "announceError": "Payload could not be decoded.",
         "announceEmpty": "No payload entered.",
