@@ -108,10 +108,6 @@ function selectAction(value: string) {
   action.value = value
 }
 
-watch(selected, (value) => {
-  if (value && action.value !== value) action.value = value
-}, { immediate: true })
-
 const configurationIdError = computed(() => {
   const parsed = Number(configurationId.value)
   return Number.isInteger(parsed) && parsed >= 1 ? undefined : t('encoder.tulip2.invalidConfigurationId')

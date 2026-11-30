@@ -207,156 +207,165 @@ useSeoMeta({
       @download="downloadParser()"
     />
 
-    <SegmentedTabs
-      v-model="mode"
-      :items="modeItems"
-      :label="t('axis.mode')"
-    >
-      <template #trailing>
+    <!-- Client-only: the prerendered HTML has no query, so hydrating saved-URL state leaves stale attributes (e.g. the active tab). -->
+    <ClientOnly>
+      <template #fallback>
         <div
-          v-if="mode === 'encoding' && encodableProtocols.length > 1"
-          class="flex items-center gap-3"
-        >
-          <span
-            class="hidden h-6 w-px bg-[var(--ui-border-accented)] sm:block"
-            aria-hidden="true"
-          />
-          <span class="text-sm text-muted">{{ t('encoder.protocolLabel') }}</span>
-          <SegmentedControl
-            v-model="protocol"
-            variant="chips"
-            :items="protocolItems"
-            :label="t('encoder.protocolLabel')"
-          />
-        </div>
+          class="min-h-96"
+          aria-hidden="true"
+        />
       </template>
-      <template #decoding>
-        <Decoder
-          ref="decoder"
-          :decode-hex-uplink="parser.decodeHexUplink"
-          :slug="device.slug"
-          :settings-error="settingsError"
-        >
-          <template #settings>
-            <div class="grid grid-cols-[1fr_auto_1fr] items-center justify-start gap-x-3 gap-y-2 sm:grid-cols-[minmax(5rem,auto)_8rem_auto_8rem_auto]">
-              <span
-                class="col-span-3 flex items-center gap-1 text-sm text-default sm:col-span-1"
-                aria-hidden="true"
-              >
-                {{ t('device.roundingLabel') }}
-                <span class="inline-flex size-4 shrink-0 items-center justify-center">
-                  <FieldProblem
-                    v-if="roundingError"
-                    :message="roundingError"
-                  />
-                </span>
-              </span>
-              <FormField
-                class="col-span-3 sm:col-span-1"
-                :label="t('device.roundingLabel')"
-                hide-label
-                :problem="roundingError"
-                name="roundingDecimals"
-              >
-                <ClearableInput
-                  v-model="roundingText"
-                  :clearable="false"
-                  :min="0"
-                />
-              </FormField>
-
-              <OverlineLabel
-                v-if="channelRanges.length"
-                tag="p"
-                class="col-span-3 mt-4 sm:col-span-5"
-              >
-                {{ t('device.measuringRangesLabel') }}
-              </OverlineLabel>
-
-              <template
-                v-for="range in channelRanges"
-                :key="range.channel"
-              >
-                <span class="col-span-3 mt-2 flex items-center gap-1 text-sm text-default sm:col-span-1 sm:mt-0">
-                  {{ capitalized(formatChannelName(range.channel)) }}
+      <SegmentedTabs
+        v-model="mode"
+        :items="modeItems"
+        :label="t('axis.mode')"
+      >
+        <template #trailing>
+          <div
+            v-if="mode === 'encoding' && encodableProtocols.length > 1"
+            class="flex items-center gap-3"
+          >
+            <span
+              class="hidden h-6 w-px bg-[var(--ui-border-accented)] sm:block"
+              aria-hidden="true"
+            />
+            <span class="text-sm text-muted">{{ t('encoder.protocolLabel') }}</span>
+            <SegmentedControl
+              v-model="protocol"
+              variant="chips"
+              :items="protocolItems"
+              :label="t('encoder.protocolLabel')"
+            />
+          </div>
+        </template>
+        <template #decoding>
+          <Decoder
+            ref="decoder"
+            :decode-hex-uplink="parser.decodeHexUplink"
+            :slug="device.slug"
+            :settings-error="settingsError"
+          >
+            <template #settings>
+              <div class="grid grid-cols-[1fr_auto_1fr] items-center justify-start gap-x-3 gap-y-2 sm:grid-cols-[minmax(5rem,auto)_8rem_auto_8rem_auto]">
+                <span
+                  class="col-span-3 flex items-center gap-1 text-sm text-default sm:col-span-1"
+                  aria-hidden="true"
+                >
+                  {{ t('device.roundingLabel') }}
                   <span class="inline-flex size-4 shrink-0 items-center justify-center">
                     <FieldProblem
-                      v-if="rangeError(range)"
-                      :message="rangeError(range)!"
+                      v-if="roundingError"
+                      :message="roundingError"
                     />
                   </span>
                 </span>
                 <FormField
-                  :label="t('device.measuringRangeStartFor', { channel: formatChannelName(range.channel) })"
+                  class="col-span-3 sm:col-span-1"
+                  :label="t('device.roundingLabel')"
                   hide-label
-                  :problem="rangeError(range)"
-                  :name="`range-${range.channel}-start`"
+                  :problem="roundingError"
+                  name="roundingDecimals"
                 >
                   <ClearableInput
-                    v-model="range.start.value"
+                    v-model="roundingText"
                     :clearable="false"
-                    :placeholder="t('device.measuringRangeStart')"
+                    :min="0"
                   />
                 </FormField>
-                <span class="text-sm text-dimmed">{{ t('device.measuringRangeTo') }}</span>
-                <FormField
-                  :label="t('device.measuringRangeEndFor', { channel: formatChannelName(range.channel) })"
-                  hide-label
-                  :problem="rangeError(range)"
-                  :name="`range-${range.channel}-end`"
-                >
-                  <ClearableInput
-                    v-model="range.end.value"
-                    :clearable="false"
-                    :placeholder="t('device.measuringRangeEnd')"
-                  />
-                </FormField>
-                <div class="col-span-3 sm:col-span-1">
-                  <UButton
-                    v-if="!isAtDeviceDefault(range) && !isUsingDefaultRange(range.start.value, range.end.value)"
-                    color="neutral"
-                    variant="link"
-                    size="xs"
-                    class="[@media(pointer:coarse)]:min-h-11"
-                    :label="t('device.measuringRangeReset')"
-                    @click="resetRange(range)"
-                  />
-                </div>
-              </template>
-            </div>
-          </template>
-        </Decoder>
-      </template>
 
-      <template
-        v-if="encodableProtocols.length > 0"
-        #encoding
-      >
-        <div class="flex flex-col gap-4">
-          <Tulip2Encoder
-            v-if="activeProtocol === 'TULIP2'"
-            :encode-downlink="parser.encodeDownlink!"
-            :covered-actions="device.tulip2ConfigurationForm ? ['configuration'] : []"
-            :channel-labels="device.tulip2ChannelLabels"
-          >
-            <template #form>
-              <component
-                :is="device.tulip2ConfigurationForm"
-                :encode-multiple-downlinks="parser.encodeMultipleDownlinks"
-                :encode-downlink="parser.encodeDownlink!"
-                :channel-labels="device.tulip2ChannelLabels"
-              />
+                <OverlineLabel
+                  v-if="channelRanges.length"
+                  tag="p"
+                  class="col-span-3 mt-4 sm:col-span-5"
+                >
+                  {{ t('device.measuringRangesLabel') }}
+                </OverlineLabel>
+
+                <template
+                  v-for="range in channelRanges"
+                  :key="range.channel"
+                >
+                  <span class="col-span-3 mt-2 flex items-center gap-1 text-sm text-default sm:col-span-1 sm:mt-0">
+                    {{ capitalized(formatChannelName(range.channel)) }}
+                    <span class="inline-flex size-4 shrink-0 items-center justify-center">
+                      <FieldProblem
+                        v-if="rangeError(range)"
+                        :message="rangeError(range)!"
+                      />
+                    </span>
+                  </span>
+                  <FormField
+                    :label="t('device.measuringRangeStartFor', { channel: formatChannelName(range.channel) })"
+                    hide-label
+                    :problem="rangeError(range)"
+                    :name="`range-${range.channel}-start`"
+                  >
+                    <ClearableInput
+                      v-model="range.start.value"
+                      :clearable="false"
+                      :placeholder="t('device.measuringRangeStart')"
+                    />
+                  </FormField>
+                  <span class="text-sm text-dimmed">{{ t('device.measuringRangeTo') }}</span>
+                  <FormField
+                    :label="t('device.measuringRangeEndFor', { channel: formatChannelName(range.channel) })"
+                    hide-label
+                    :problem="rangeError(range)"
+                    :name="`range-${range.channel}-end`"
+                  >
+                    <ClearableInput
+                      v-model="range.end.value"
+                      :clearable="false"
+                      :placeholder="t('device.measuringRangeEnd')"
+                    />
+                  </FormField>
+                  <div class="col-span-3 sm:col-span-1">
+                    <UButton
+                      v-if="!isAtDeviceDefault(range) && !isUsingDefaultRange(range.start.value, range.end.value)"
+                      color="neutral"
+                      variant="link"
+                      size="xs"
+                      class="[@media(pointer:coarse)]:min-h-11"
+                      :label="t('device.measuringRangeReset')"
+                      @click="resetRange(range)"
+                    />
+                  </div>
+                </template>
+              </div>
             </template>
-          </Tulip2Encoder>
-          <Tulip3Encoder
-            v-else-if="activeProtocol === 'TULIP3'"
-            :encode-downlink="parser.encodeDownlink!"
-            :encode-multiple-downlinks="parser.encodeMultipleDownlinks"
-            :slug="device.slug"
-            :channel-labels="device.tulip3ChannelLabels"
-          />
-        </div>
-      </template>
-    </SegmentedTabs>
+          </Decoder>
+        </template>
+
+        <template
+          v-if="encodableProtocols.length > 0"
+          #encoding
+        >
+          <div class="flex flex-col gap-4">
+            <Tulip2Encoder
+              v-if="activeProtocol === 'TULIP2'"
+              :encode-downlink="parser.encodeDownlink!"
+              :covered-actions="device.tulip2ConfigurationForm ? ['configuration'] : []"
+              :channel-labels="device.tulip2ChannelLabels"
+            >
+              <template #form>
+                <component
+                  :is="device.tulip2ConfigurationForm"
+                  :encode-multiple-downlinks="parser.encodeMultipleDownlinks"
+                  :encode-downlink="parser.encodeDownlink!"
+                  :channel-labels="device.tulip2ChannelLabels"
+                />
+              </template>
+            </Tulip2Encoder>
+            <Tulip3Encoder
+              v-else-if="activeProtocol === 'TULIP3'"
+              :encode-downlink="parser.encodeDownlink!"
+              :encode-multiple-downlinks="parser.encodeMultipleDownlinks"
+              :slug="device.slug"
+              :channel-labels="device.tulip3ChannelLabels"
+            />
+          </div>
+        </template>
+      </SegmentedTabs>
+    </ClientOnly>
   </div>
 </template>
