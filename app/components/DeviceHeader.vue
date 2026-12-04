@@ -6,11 +6,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ download: [] }>()
 
-const summary = computed(() => {
-  const measurand = measurandOf(props.device)
-  const protocols = props.device.decodes.join(', ')
-  return [measurand, protocols].filter(Boolean).join(' · ')
-})
+const summary = computed(() => measurandOf(props.device))
 </script>
 
 <template>

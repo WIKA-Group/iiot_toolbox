@@ -39,6 +39,12 @@ interface ExtractedExample {
   hex: string
 }
 
+type Protocol = 'TULIP2' | 'TULIP3'
+
+interface PickedExample extends ExtractedExample {
+  protocol: Protocol
+}
+
 const PER_PROTOCOL_CAP = 8
 
 // TULIP3 message types start at 0x10; TULIP2 ones end at 0x0C.
@@ -99,7 +105,7 @@ async function fetchExamples(dir: string): Promise<UpstreamExample[]> {
   return await response.json() as UpstreamExample[]
 }
 
-const result: Record<string, ExtractedExample[]> = {}
+const result: Record<string, PickedExample[]> = {}
 const report: string[] = []
 
 for (const [slug, dir] of Object.entries(DEVICE_DIRS)) {
@@ -127,9 +133,10 @@ for (const [slug, dir] of Object.entries(DEVICE_DIRS)) {
 
   const tulip2 = spreadByMessageType(extracted.filter(e => !isTulip3(e.hex)), PER_PROTOCOL_CAP)
   const tulip3 = spreadByMessageType(extracted.filter(e => isTulip3(e.hex)), PER_PROTOCOL_CAP)
-  const label = (protocol: string, e: ExtractedExample) => ({
-    ...e,
-    description: `${protocol}: ${e.description.replace(/^TULIP[23]\s+/i, '')}`,
+  const label = (protocol: Protocol, e: ExtractedExample) => ({
+    protocol,
+    description: e.description.replace(/^TULIP[23]\s+/i, ''),
+    hex: e.hex,
   })
   const picked = [...tulip2.map(e => label('TULIP2', e)), ...tulip3.map(e => label('TULIP3', e))]
   result[slug] = picked
@@ -140,19 +147,21 @@ for (const [slug, dir] of Object.entries(DEVICE_DIRS)) {
 }
 
 const header = `export interface ExampleUplink {
+  protocol: 'TULIP2' | 'TULIP3'
   description: string
   hex: string
 }
 
 export const EXAMPLE_UPLINKS: Readonly<Record<string, readonly ExampleUplink[]>> = `
 
-function serialise(devices: Record<string, ExtractedExample[]>): string {
+function serialise(devices: Record<string, PickedExample[]>): string {
   const quote = (value: string) => `'${value.replace(/\\/g, '\\\\').replace(/'/g, '\\\'')}'`
   const lines = ['{']
   for (const [slug, examples] of Object.entries(devices)) {
     lines.push(`  ${quote(slug)}: [`)
     for (const example of examples) {
       lines.push('    {')
+      lines.push(`      protocol: ${quote(example.protocol)},`)
       lines.push(`      description: ${quote(example.description)},`)
       lines.push(`      hex: ${quote(example.hex)},`)
       lines.push('    },')

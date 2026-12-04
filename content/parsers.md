@@ -6,11 +6,25 @@ This guide explains how to use the device parser UI to decode uplinks, encode do
 
 Every device page has the same layout:
 
-- **Header:** Device name, measurand, supported protocols, and the "Download parser" button.
+- **Header:** Device name, measurand, and the "Download parser" button.
 - **Decode tab:** Turns a received uplink payload into readable values. It is open by default and also contains the parser settings.
 - **Encode tab:** Builds a downlink frame from a form. Select the tab to open it. It is only shown for devices that support downlinks, for example not for A2G.
 
-All inputs, such as the selected tab, protocol, payload, settings, and form values, are stored in the page URL. Bookmark the link or send it to colleagues or support to share your current state.
+All inputs, such as the selected tab, region, payload, settings, and form values, are stored in the page URL. Bookmark the link or send it to colleagues or support to share your current state.
+
+## Regions
+
+The message format of a device depends on the region it is used in. When you decode a payload, the Toolbox detects the message format automatically and shows the regions it is used in. When you encode a downlink, you select your region and the Toolbox uses the matching format.
+
+| Region (frequency plan) | Technical protocol |
+| --- | --- |
+| EU868 | TULIP2 |
+| IN865 | TULIP2 |
+| US915 | TULIP3 |
+| AU915 | TULIP3 |
+| AS923 | TULIP3 |
+
+The countries and territories of each plan are defined in the [LoRaWAN Regional Parameters](https://resources.lora-alliance.org/technical-specifications) of the LoRa Alliance. 
 
 ## Decoding
 
@@ -46,7 +60,7 @@ Invalid settings are marked on the field. While a setting is invalid, nothing is
 
 Select the "Encode" tab to create a downlink frame. To encode a downlink:
 
-1. Select the protocol (TULIP2 or TULIP3), if the device supports more than one.
+1. Select your region, if the device is available in regions with different message formats.
 2. Select an action. The list separates actions that generate the frame immediately from actions that need input.
 3. Fill in the parameters of the action. The UI validates your input and reports immediately if a value is out of range or a required field is missing.
 4. Copy the frame from the "Downlink frame" panel.
@@ -63,7 +77,7 @@ The "Downlink frame" panel shows the status ("Encoded", "Error", or "Nothing enc
 
 Some downlinks need several frames. The panel then shows every frame with its own copy button and "Copy all". Send the frames in the order shown.
 
-### TULIP2 Actions
+### Actions in the TULIP2 regions
 
 | Action | Input |
 | --- | --- |
@@ -90,7 +104,7 @@ Each channel offers these values, depending on the device:
 
 A channel can also be switched on or off instead of configured. Switching sends a different downlink and replaces the entered values. Many fields have tooltips with explanations, valid ranges, and units.
 
-### TULIP3 Actions
+### Actions in the TULIP3 regions
 
 | Action | Input |
 | --- | --- |

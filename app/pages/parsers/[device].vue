@@ -2,6 +2,7 @@
 import Tulip2Encoder from '~/components/encoders/Tulip2Encoder.vue'
 import Tulip3Encoder from '~/components/encoders/Tulip3Encoder.vue'
 import { loadDeviceParserFactory } from '~/utils/devices'
+import type { RegionId } from '~/utils/regions'
 
 definePageMeta({ key: route => route.path })
 
@@ -177,9 +178,29 @@ const activeProtocol = computed<Protocol>(() =>
     : encodableProtocols.value[0] ?? 'TULIP3',
 )
 
-const protocolItems = computed(() =>
-  encodableProtocols.value.map(value => ({ label: value, value: value as string })),
-)
+const { summary: regionSummary } = useRegions()
+
+const encodableRegions = computed(() => regionsOfProtocols(encodableProtocols.value))
+
+const regionItems = computed(() => encodableRegions.value.map(id => ({ value: id, label: id })))
+
+const regionQuery = useRouteQuery<string>('region', '')
+
+const activeRegion = computed<RegionId | undefined>(() => {
+  const chosen = regionQuery.value as RegionId
+  return protocolsOfRegion(chosen, [activeProtocol.value]).length > 0
+    ? chosen
+    : regionsOfProtocol(activeProtocol.value)[0]
+})
+
+const region = computed({
+  get: () => activeRegion.value,
+  set: (id: RegionId | undefined) => {
+    if (!id) return
+    regionQuery.value = id
+    protocol.value = protocolsOfRegion(id, encodableProtocols.value)[0] ?? protocol.value
+  },
+})
 
 const modeItems = computed(() => [
   { value: 'decoding', label: t('mode.decode') },
@@ -222,20 +243,28 @@ useSeoMeta({
       >
         <template #trailing>
           <div
-            v-if="mode === 'encoding' && encodableProtocols.length > 1"
+            v-if="mode === 'encoding'"
             class="flex items-center gap-3"
           >
             <span
               class="hidden h-6 w-px bg-[var(--ui-border-accented)] sm:block"
               aria-hidden="true"
             />
-            <span class="text-sm text-muted">{{ t('encoder.protocolLabel') }}</span>
-            <SegmentedControl
-              v-model="protocol"
-              variant="chips"
-              :items="protocolItems"
-              :label="t('encoder.protocolLabel')"
+            <span class="text-sm text-muted">{{ t('encoder.regionLabel') }}</span>
+            <USelectMenu
+              v-if="encodableProtocols.length > 1"
+              v-model="region"
+              :items="regionItems"
+              value-key="value"
+              :search-input="false"
+              :aria-label="t('encoder.regionLabel')"
+              class="w-28"
             />
+            <span
+              v-else
+              class="text-sm text-highlighted"
+            >{{ regionSummary(encodableRegions) }}</span>
+            <RegionInfo :protocols="encodableProtocols" />
           </div>
         </template>
         <template #decoding>

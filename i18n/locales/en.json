@@ -23,7 +23,7 @@
         "statusDecoded": "Decoded",
         "statusError": "Error",
         "statusEmpty": "Awaiting payload",
-        "protocol": "Protocol",
+        "region": "Region",
         "announceDecoded": "Payload decoded.",
         "announceError": "Payload could not be decoded.",
         "announceEmpty": "No payload entered.",
@@ -50,6 +50,14 @@
         "decode": "Decode",
         "encode": "Encode"
     },
+    "region": {
+        "more": "+{count}",
+        "infoLabel": "About regions",
+        "infoTitle": "Regions and message formats",
+        "infoIntro": "Regions are named by their LoRaWAN frequency plan. The message format of a device depends on the plan it is used with.",
+        "protocol": "Technical protocol: {protocol}",
+        "guideLink": "More about regions"
+    },
     "device": {
         "measuringRangesLabel": "Measuring ranges",
         "measuringRangeStart": "Start",
@@ -67,7 +75,7 @@
         "download": "Download parser"
     },
     "encoder": {
-        "protocolLabel": "Protocol",
+        "regionLabel": "Region",
         "reset": "Reset form",
         "communication": "Communication",
         "mainSettings": "Main settings",

@@ -73,7 +73,6 @@ function decodeHexString() {
   }
 
   try {
-    // Since parsers 4.12.0 `fPort` and `recvTime` are required; the hex decoder has no real uplink metadata.
     result.value = props.decodeHexUplink({ bytes, fPort: 1, recvTime: new Date() })
   }
   catch {
@@ -83,15 +82,36 @@ function decodeHexString() {
 
 watch([hexInput, settingsError], () => decodeHexString(), { immediate: true })
 
-const examples = computed(() => EXAMPLE_UPLINKS[props.slug] ?? [])
-const exampleOptions = computed(() => examples.value.map(example => ({
-  ...example,
-  label: example.description,
-  search: `${example.description} ${example.hex}`,
-})))
+const { summary: regionSummary } = useRegions()
 
-function useExample(example: { hex: string } | undefined) {
-  if (!example) return
+const examples = computed(() => EXAMPLE_UPLINKS[props.slug] ?? [])
+
+interface ExampleOption {
+  type?: 'label' | 'item'
+  label: string
+  description?: string
+  hex?: string
+  search?: string
+}
+
+const exampleOptions = computed(() => {
+  const items: ExampleOption[] = []
+  for (const protocol of ['TULIP2', 'TULIP3'] as const) {
+    const group = examples.value.filter(example => example.protocol === protocol)
+    if (group.length === 0) continue
+    items.push({ type: 'label', label: regionSummary(regionsOfProtocol(protocol)) })
+    items.push(...group.map(example => ({
+      label: example.description,
+      description: example.description,
+      hex: example.hex,
+      search: `${example.description} ${example.hex}`,
+    })))
+  }
+  return items
+})
+
+function useExample(example: { hex?: string } | undefined) {
+  if (!example?.hex) return
   hexInput.value = example.hex
 }
 

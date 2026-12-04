@@ -40,6 +40,9 @@ const protocol = computed(() => {
   const type = (props.data as Record<string, unknown> | undefined)?.messageType
   return status.value === 'decoded' && typeof type === 'number' ? protocolForMessageType(type) : undefined
 })
+
+const { summary: regionSummary } = useRegions()
+const regions = computed(() => protocol.value ? regionSummary(regionsOfProtocol(protocol.value)) : undefined)
 const copied = ref(false)
 const { copy } = useClipboard()
 const toast = useToast()
@@ -213,7 +216,7 @@ function onTabKeydown(event: KeyboardEvent): void {
 
 <template>
   <section class="flex w-full flex-col">
-    <div class="flex min-h-9 flex-wrap items-center gap-3">
+    <div class="flex min-h-9 flex-wrap items-center gap-3 sm:flex-nowrap">
       <h2 class="text-lg font-semibold text-highlighted">
         {{ $t('result.title') }}
       </h2>
@@ -223,8 +226,11 @@ function onTabKeydown(event: KeyboardEvent): void {
       >{{ statusLabel }}</span>
       <span
         v-if="protocol"
-        class="rounded-xs bg-elevated px-2 py-0.5 text-xs font-medium text-highlighted"
-      >{{ $t('result.protocol') }}: {{ protocol }}</span>
+        class="inline-flex min-w-0 items-center gap-1 rounded-xs bg-elevated px-2 py-0.5 text-xs font-medium text-highlighted"
+      >
+        <span class="truncate">{{ $t('result.region') }}: {{ regions }}</span>
+        <RegionInfo :protocols="[protocol]" />
+      </span>
       <span
         v-if="status === 'decoded' && warnings?.length"
         class="rounded-xs bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning"
