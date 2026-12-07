@@ -106,6 +106,7 @@ const settingsError = computed(() => roundingError.value
     .map(entry => rangeError(entry) && `${formatChannelName(entry.channel)}: ${rangeError(entry)}`)
     .find(Boolean))
 
+const settingsOpen = ref(false)
 const downloadError = ref<string | undefined>(undefined)
 
 watch(settingsError, () => {
@@ -226,7 +227,134 @@ useSeoMeta({
       :device="device"
       :download-error="downloadError"
       @download="downloadParser()"
-    />
+    >
+      <template #settings>
+        <ClientOnly>
+          <UPopover
+            v-model:open="settingsOpen"
+            :content="{ align: 'end', sideOffset: 8 }"
+            :ui="{ content: 'w-[min(34rem,calc(100vw-2rem))] max-w-[var(--reka-popper-available-width)] max-h-[var(--reka-popper-available-height)] overflow-y-auto shadow-elevation-2!' }"
+          >
+            <UButton
+              :color="settingsError ? 'error' : 'neutral'"
+              variant="outline"
+              size="sm"
+              icon="mdi:tune-variant"
+              :label="t('device.settingsLabel')"
+            />
+            <template #content>
+              <div
+                class="p-4"
+                @keydown.esc.stop="settingsOpen = false"
+              >
+                <div class="mb-3 flex items-center justify-between gap-3">
+                  <h2 class="text-base font-semibold text-highlighted">
+                    {{ t('device.settingsLabel') }}
+                  </h2>
+                  <UButton
+                    color="neutral"
+                    variant="ghost"
+                    size="xs"
+                    icon="mdi:close"
+                    :aria-label="t('device.settingsClose')"
+                    @click="settingsOpen = false"
+                  />
+                </div>
+                <p class="mb-4 text-sm text-muted">
+                  {{ t('device.settingsDescription') }}
+                </p>
+                <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center justify-start gap-x-3 gap-y-2 sm:grid-cols-[minmax(5rem,auto)_8rem_auto_8rem_auto]">
+                  <span
+                    class="col-span-3 flex items-center gap-1 text-sm text-default sm:col-span-1"
+                    aria-hidden="true"
+                  >
+                    {{ t('device.roundingLabel') }}
+                    <span class="inline-flex size-4 shrink-0 items-center justify-center">
+                      <FieldProblem
+                        v-if="roundingError"
+                        :message="roundingError"
+                      />
+                    </span>
+                  </span>
+                  <FormField
+                    class="col-span-3 sm:col-span-1"
+                    :label="t('device.roundingLabel')"
+                    hide-label
+                    :problem="roundingError"
+                    name="roundingDecimals"
+                  >
+                    <ClearableInput
+                      v-model="roundingText"
+                      :clearable="false"
+                      :min="0"
+                    />
+                  </FormField>
+
+                  <OverlineLabel
+                    v-if="channelRanges.length"
+                    tag="p"
+                    class="col-span-3 mt-4 sm:col-span-5"
+                  >
+                    {{ t('device.measuringRangesLabel') }}
+                  </OverlineLabel>
+
+                  <template
+                    v-for="range in channelRanges"
+                    :key="range.channel"
+                  >
+                    <span class="col-span-3 mt-2 flex items-center gap-1 text-sm text-default sm:col-span-1 sm:mt-0">
+                      {{ capitalized(formatChannelName(range.channel)) }}
+                      <span class="inline-flex size-4 shrink-0 items-center justify-center">
+                        <FieldProblem
+                          v-if="rangeError(range)"
+                          :message="rangeError(range)!"
+                        />
+                      </span>
+                    </span>
+                    <FormField
+                      :label="t('device.measuringRangeStartFor', { channel: formatChannelName(range.channel) })"
+                      hide-label
+                      :problem="rangeError(range)"
+                      :name="`range-${range.channel}-start`"
+                    >
+                      <ClearableInput
+                        v-model="range.start.value"
+                        :clearable="false"
+                        :placeholder="t('device.measuringRangeStart')"
+                      />
+                    </FormField>
+                    <span class="text-sm text-dimmed">{{ t('device.measuringRangeTo') }}</span>
+                    <FormField
+                      :label="t('device.measuringRangeEndFor', { channel: formatChannelName(range.channel) })"
+                      hide-label
+                      :problem="rangeError(range)"
+                      :name="`range-${range.channel}-end`"
+                    >
+                      <ClearableInput
+                        v-model="range.end.value"
+                        :clearable="false"
+                        :placeholder="t('device.measuringRangeEnd')"
+                      />
+                    </FormField>
+                    <div class="col-span-3 sm:col-span-1">
+                      <UButton
+                        v-if="!isAtDeviceDefault(range) && !isUsingDefaultRange(range.start.value, range.end.value)"
+                        color="neutral"
+                        variant="link"
+                        size="xs"
+                        class="[@media(pointer:coarse)]:min-h-11"
+                        :label="t('device.measuringRangeReset')"
+                        @click="resetRange(range)"
+                      />
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </template>
+          </UPopover>
+        </ClientOnly>
+      </template>
+    </DeviceHeader>
 
     <!-- Client-only: the prerendered HTML has no query, so hydrating saved-URL state leaves stale attributes (e.g. the active tab). -->
     <ClientOnly>
@@ -236,6 +364,12 @@ useSeoMeta({
           aria-hidden="true"
         />
       </template>
+      <UAlert
+        v-if="settingsError"
+        color="error"
+        variant="subtle"
+        :description="t('device.settingsBlocked', { reason: settingsError })"
+      />
       <SegmentedTabs
         v-model="mode"
         :items="modeItems"
@@ -273,103 +407,17 @@ useSeoMeta({
             :decode-hex-uplink="parser.decodeHexUplink"
             :slug="device.slug"
             :settings-error="settingsError"
-          >
-            <template #settings>
-              <div class="grid grid-cols-[1fr_auto_1fr] items-center justify-start gap-x-3 gap-y-2 sm:grid-cols-[minmax(5rem,auto)_8rem_auto_8rem_auto]">
-                <span
-                  class="col-span-3 flex items-center gap-1 text-sm text-default sm:col-span-1"
-                  aria-hidden="true"
-                >
-                  {{ t('device.roundingLabel') }}
-                  <span class="inline-flex size-4 shrink-0 items-center justify-center">
-                    <FieldProblem
-                      v-if="roundingError"
-                      :message="roundingError"
-                    />
-                  </span>
-                </span>
-                <FormField
-                  class="col-span-3 sm:col-span-1"
-                  :label="t('device.roundingLabel')"
-                  hide-label
-                  :problem="roundingError"
-                  name="roundingDecimals"
-                >
-                  <ClearableInput
-                    v-model="roundingText"
-                    :clearable="false"
-                    :min="0"
-                  />
-                </FormField>
-
-                <OverlineLabel
-                  v-if="channelRanges.length"
-                  tag="p"
-                  class="col-span-3 mt-4 sm:col-span-5"
-                >
-                  {{ t('device.measuringRangesLabel') }}
-                </OverlineLabel>
-
-                <template
-                  v-for="range in channelRanges"
-                  :key="range.channel"
-                >
-                  <span class="col-span-3 mt-2 flex items-center gap-1 text-sm text-default sm:col-span-1 sm:mt-0">
-                    {{ capitalized(formatChannelName(range.channel)) }}
-                    <span class="inline-flex size-4 shrink-0 items-center justify-center">
-                      <FieldProblem
-                        v-if="rangeError(range)"
-                        :message="rangeError(range)!"
-                      />
-                    </span>
-                  </span>
-                  <FormField
-                    :label="t('device.measuringRangeStartFor', { channel: formatChannelName(range.channel) })"
-                    hide-label
-                    :problem="rangeError(range)"
-                    :name="`range-${range.channel}-start`"
-                  >
-                    <ClearableInput
-                      v-model="range.start.value"
-                      :clearable="false"
-                      :placeholder="t('device.measuringRangeStart')"
-                    />
-                  </FormField>
-                  <span class="text-sm text-dimmed">{{ t('device.measuringRangeTo') }}</span>
-                  <FormField
-                    :label="t('device.measuringRangeEndFor', { channel: formatChannelName(range.channel) })"
-                    hide-label
-                    :problem="rangeError(range)"
-                    :name="`range-${range.channel}-end`"
-                  >
-                    <ClearableInput
-                      v-model="range.end.value"
-                      :clearable="false"
-                      :placeholder="t('device.measuringRangeEnd')"
-                    />
-                  </FormField>
-                  <div class="col-span-3 sm:col-span-1">
-                    <UButton
-                      v-if="!isAtDeviceDefault(range) && !isUsingDefaultRange(range.start.value, range.end.value)"
-                      color="neutral"
-                      variant="link"
-                      size="xs"
-                      class="[@media(pointer:coarse)]:min-h-11"
-                      :label="t('device.measuringRangeReset')"
-                      @click="resetRange(range)"
-                    />
-                  </div>
-                </template>
-              </div>
-            </template>
-          </Decoder>
+          />
         </template>
 
         <template
           v-if="encodableProtocols.length > 0"
           #encoding
         >
-          <div class="flex flex-col gap-4">
+          <div
+            v-if="!settingsError"
+            class="flex flex-col gap-4"
+          >
             <Tulip2Encoder
               v-if="activeProtocol === 'TULIP2'"
               :encode-downlink="parser.encodeDownlink!"

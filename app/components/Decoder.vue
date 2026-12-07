@@ -187,17 +187,5 @@ defineExpose({ decodeHexString })
         :slug="slug"
       />
     </template>
-
-    <template #settings>
-      <div class="border-t border-default pt-6">
-        <EncoderSection
-          :level="3"
-          boxed
-          :title="t('decoder.settingsLabel')"
-        >
-          <slot name="settings" />
-        </EncoderSection>
-      </div>
-    </template>
   </SplitPane>
 </template>

@@ -31,15 +31,18 @@ const summary = computed(() => measurandOf(props.device))
     </div>
 
     <div class="flex w-full flex-col items-start gap-1 sm:ms-auto sm:w-auto sm:items-end">
-      <UButton
-        color="neutral"
-        variant="outline"
-        size="sm"
-        icon="mdi:download"
-        @click="emit('download')"
-      >
-        {{ $t('device.download') }}
-      </UButton>
+      <div class="flex flex-wrap items-center gap-2">
+        <slot name="settings" />
+        <UButton
+          color="neutral"
+          variant="outline"
+          size="sm"
+          icon="mdi:download"
+          @click="emit('download')"
+        >
+          {{ $t('device.download') }}
+        </UButton>
+      </div>
       <UAlert
         v-if="downloadError"
         color="error"

@@ -12,7 +12,6 @@
         "examplePlaceholder": "Choose an example",
         "exampleSearch": "Search examples…",
         "examplesNone": "No examples are available for this device.",
-        "settingsLabel": "Parser settings",
         "fixSettings": "{reason} Correct the parser settings to see the decoded values.",
         "invalidHexCharacters": "Use hexadecimal characters (0–9, A–F) only. Spaces and line breaks are allowed.",
         "invalidHexLength": "A payload must contain complete bytes. Add the missing hexadecimal character.",
@@ -59,6 +58,10 @@
         "guideLink": "More about regions"
     },
     "device": {
+        "settingsLabel": "Parser settings",
+        "settingsClose": "Close parser settings",
+        "settingsDescription": "These settings affect decoding, encoding limits, and the downloaded parser.",
+        "settingsBlocked": "{reason} Correct the parser settings to decode, encode, or download the parser.",
         "measuringRangesLabel": "Measuring ranges",
         "measuringRangeStart": "Start",
         "measuringRangeEnd": "End",

@@ -6,8 +6,9 @@ This guide explains how to use the device parser UI to decode uplinks, encode do
 
 Every device page has the same layout:
 
-- **Header:** Device name, measurand, and the "Download parser" button.
-- **Decode tab:** Turns a received uplink payload into readable values. It is open by default and also contains the parser settings.
+- **Header:** Device name, measurand, and buttons for parser settings and downloading the parser.
+- **Parser settings:** A panel shared by decoding, encoding, and the parser download.
+- **Decode tab:** Turns a received uplink payload into readable values. It is open by default.
 - **Encode tab:** Builds a downlink frame from a form. Select the tab to open it. It is only shown for devices that support downlinks, for example not for A2G.
 
 All inputs, such as the selected tab, region, payload, settings, and form values, are stored in the page URL. Bookmark the link or send it to colleagues or support to share your current state.
@@ -45,7 +46,7 @@ The UI reports malformed input immediately, for example non-hexadecimal characte
 
 ### Parser Settings
 
-The "Parser settings" section below the payload field adjusts the parser to your device. The settings change the decoded values and are included in the downloaded parser.
+Open "Parser settings" in the header to adjust the parser to your device. The settings change the decoded values, can affect encoding limits, and are included in the downloaded parser.
 
 | Setting | Description |
 | --- | --- |
@@ -54,7 +55,7 @@ The "Parser settings" section below the payload field adjusts the parser to your
 
 For measuring ranges, enter both limits, with the start lower than the end, or clear both fields to use the device default. "Reset" restores the default. A2G and NETRIS2 have no adjustable channels, so only decimal places are shown.
 
-Invalid settings are marked on the field. While a setting is invalid, nothing is decoded and the parser download is blocked.
+Invalid settings are marked on the field and reported even when the panel is closed. While a setting is invalid, decoding, encoding, and the parser download are blocked.
 
 ## Encoding
 
